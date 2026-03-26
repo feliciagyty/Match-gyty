@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Stiker Gyty</title>
+
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            background-image: url('imagenes/fondo.png'); 
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            color: white;
+            margin: 0;
+            padding: 5px; /* Menos padding en el body */
+        }
+
+        /* Contenedor Principal */
+        .container {
+            background-image: url('imagenes/fondito.png');
+            background-size: cover;
+            padding: 15px; /* Padding interno más ajustado */
+            border-radius: 25px;
+            width: 95%;
+            max-width: 400px;
+            margin: 5px auto; /* Menos margen superior */
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.8);
+        }
+
+        /* --- LOGO: CASI EL ANCHO DEL CONTAINER --- */
+        .logo-principal {
+            margin: 0 auto 10px auto;
+            width: 95%; /* Ocupa casi todo el ancho */
+            max-width: 360px; 
+            height: auto;
+            display: block;
+        }
+
+        .img-pregunta {
+            width: 90%;
+            max-width: 320px;
+            border-radius: 15px;
+            margin-bottom: 5px; /* Muy pegado a lo siguiente */
+        }
+
+        /* --- OPCIONES: MUY JUNTAS --- */
+        .opciones {
+            display: flex;
+            flex-direction: column; 
+            align-items: center;    
+            gap: 5px; /* Espacio mínimo entre stickers */
+            margin-bottom: 15px;
+        }
+
+        .opciones img {
+            width: 210px; /* Stickers más grandes */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 15px;
+            border: 3px solid transparent;
+        }
+
+        .opciones img:hover {
+            transform: scale(1.05);
+        }
+
+        .opciones img.selected {
+            border: 3px solid #00ff88;
+            box-shadow: 0px 0px 20px #00ff88;
+            transform: scale(1.03);
+        }
+
+        /* --- INPUTS Y BOTONES --- */
+        .seccion-input label {
+            font-size: 16px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        input {
+            padding: 12px;
+            width: 85%;
+            max-width: 300px;
+            border-radius: 12px;
+            border: none;
+            font-size: 18px;
+            text-align: center;
+            background: #fff;
+            color: #000;
+        }
+
+        .btn-enviar {
+            width: 210px; /* Botón más grande */
+            cursor: pointer;
+            margin-top: 10px; /* Pegado al input */
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn-buscar {
+            padding: 12px 25px;
+            background: #00ff88;
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 5px;
+            width: 85%;
+        }
+
+        hr {
+            margin: 15px 0; /* Separador más pequeño */
+            border: 0;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        p {
+            margin: 5px 0; /* Párrafos con margen mínimo */
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            margin-top: 20px;
+            padding: 15px 10px;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .footer-link {
+            text-decoration: none;
+            color: white;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .footer-link img {
+            width: 28px;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="musicaFondo" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        <img src="imagenes/logo.png" alt="Logo Match" class="logo-principal">
+
+        <img src="imagenes/pregunta.png" alt="Hacemos Match?" class="img-pregunta">
+
+        <div class="opciones">
+            <img src="imagenes/si.png" alt="Sí" onclick="seleccionar('Sí', this)">
+            <img src="imagenes/talvez.png" alt="Tal vez" onclick="seleccionar('Tal vez', this)">
+            <img src="imagenes/no.png" alt="No" onclick="seleccionar('No', this)">
+        </div>
+
+        <div class="seccion-input">
+            <label>Colocar alias</label>
+            <input type="text" id="alias" placeholder="Escribe tu nombre...">
+            <br>
+            <img src="imagenes/enviar.png" alt="Enviar respuesta" class="btn-enviar" onclick="guardar()">
+        </div>
+
+        <hr>
+
+        <p>Mirá lo que respondió:</p>
+        <input type="text" id="buscar" placeholder="Buscar por alias...">
+        <br>
+        <button class="btn-buscar" onclick="buscar()">Ver respuesta</button>
+
+        <p id="resultado" style="margin-top: 10px; color: #00ff88; font-weight: bold;"></p>
+    </div>
+
+    <footer>
+        <a href="https://instagram.com/feli1_112?igsh=MXd3NnlmYWM4Mzh4Yw==" target="_blank" class="footer-link">
+            <img src="imagenes/insta.png" alt="Instagram">
+            Instagram
+        </a>
+        <a href="https://wa.me/5491161559436" target="_blank" class="footer-link">
+            <img src="imagenes/wsp.png" alt="WhatsApp">
+            WhatsApp
+        </a>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPZuIG7KAmE0a5BoT_SnwsYEwyYoAwOgQ",
+            authDomain: "match-gyty.firebaseapp.com",
+            projectId: "match-gyty",
+            storageBucket: "match-gyty.firebasestorage.app",
+            messagingSenderId: "955810927827",
+            appId: "1:955810927827:web:985e8dc51df35e081cf026"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let respuestaSeleccionada = "";
+
+        window.addEventListener('click', () => {
+            const audio = document.getElementById("musicaFondo");
+            if (audio.paused) {
+                audio.volume = 0.5;
+                audio.play();
+            }
+        }, { once: true });
+
+        window.seleccionar = function (valor, elemento) {
+            respuestaSeleccionada = valor;
+            document.querySelectorAll(".opciones img").forEach(img => {
+                img.classList.remove("selected");
+            });
+            elemento.classList.add("selected");
+        }
+
+        window.guardar = async function () {
+            let alias = document.getElementById("alias").value.trim();
+            if (!alias || !respuestaSeleccionada) {
+                alert("⚠️ Por favor, pon tu alias y elige una respuesta.");
+                return;
+            }
+            try {
+                await setDoc(doc(db, "respuestas", alias.toLowerCase()), {
+                    nombreOriginal: alias,
+                    respuesta: respuestaSeleccionada,
+                    hora: new Date()
+                });
+                alert("💘 ¡Respuesta guardada!");
+                document.getElementById("alias").value = "";
+                document.querySelectorAll(".opciones img").forEach(img => img.classList.remove("selected"));
+                respuestaSeleccionada = "";
+            } catch (error) {
+                alert("Error al enviar.");
+            }
+        }
+
+        window.buscar = async function () {
+            let buscarAlias = document.getElementById("buscar").value.trim().toLowerCase();
+            if (!buscarAlias) return;
+            const docRef = doc(db, "respuestas", buscarAlias);
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) {
+                let datos = docSnap.data();
+                document.getElementById("resultado").innerText = datos.nombreOriginal + " respondió: " + datos.respuesta;
+            } else {
+                document.getElementById("resultado").innerText = "No se encontró ese alias 😢";
+            }
+        }
+    </script>
+</body>
+</html>
